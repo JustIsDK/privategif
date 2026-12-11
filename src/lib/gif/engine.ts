@@ -5,7 +5,8 @@ export async function runGifsiclePass(inputBlob: Blob, command: string): Promise
   let output: File[];
   try {
     const { default: gifsicle } = await import('gifsicle-wasm-browser');
-    output = await gifsicle.run({ input: [{ file: inputBlob, name: 'input.gif' }], command: [command] });
+    const quietCommand = command.startsWith('-w ') ? command : `-w ${command}`;
+    output = await gifsicle.run({ input: [{ file: inputBlob, name: 'input.gif' }], command: [quietCommand] });
   } catch (cause) {
     throw new Error('Gifsicle could not process the GIF.', { cause });
   }

@@ -21,6 +21,45 @@ export function fitCropAspect(crop: CropRect, aspect: CropAspect, width: number,
   }, width, height);
 }
 
+export function updateCropField(
+  crop: CropRect,
+  field: keyof CropRect,
+  value: number,
+  aspect: CropAspect,
+  width: number,
+  height: number,
+): CropRect {
+  if (!Number.isFinite(value)) return crop;
+  if (field === 'x') {
+    const nextX = Math.max(0, Math.min(width - 1, Math.round(value)));
+    const maxWidth = width - nextX;
+    if (aspect === 'free') {
+      return clampCrop({ ...crop, x: nextX, width: Math.min(crop.width, maxWidth) }, width, height);
+    }
+    const ratio = ratios[aspect];
+    const fittedWidth = Math.max(1, Math.min(crop.width, maxWidth, (height - crop.y) * ratio));
+    return clampCrop({ x: nextX, y: crop.y, width: fittedWidth, height: fittedWidth / ratio }, width, height);
+  }
+  if (field === 'y') {
+    const nextY = Math.max(0, Math.min(height - 1, Math.round(value)));
+    const maxHeight = height - nextY;
+    if (aspect === 'free') {
+      return clampCrop({ ...crop, y: nextY, height: Math.min(crop.height, maxHeight) }, width, height);
+    }
+    const ratio = ratios[aspect];
+    const fittedWidth = Math.max(1, Math.min(crop.width, width - crop.x, maxHeight * ratio));
+    return clampCrop({ x: crop.x, y: nextY, width: fittedWidth, height: fittedWidth / ratio }, width, height);
+  }
+  let next = { ...crop, [field]: value };
+  if (aspect !== 'free') {
+    const ratio = ratios[aspect];
+    const newWidth = field === 'width' ? value : value * ratio;
+    const fitted = Math.max(1, Math.min(newWidth, width - crop.x, (height - crop.y) * ratio));
+    next = { ...crop, width: fitted, height: fitted / ratio };
+  }
+  return clampCrop(next, width, height);
+}
+
 export function CropStage({ gif, crop, onCrop, aspect, onAspect, circle, onCircle, trim, onTrim, onApply, backdrop, disabled }: {
   gif: DecodedGif; crop: CropRect; onCrop: (value: CropRect) => void;
   aspect: CropAspect; onAspect: (value: CropAspect) => void; circle: boolean; onCircle: (value: boolean) => void;
@@ -84,17 +123,7 @@ export function CropStage({ gif, crop, onCrop, aspect, onAspect, circle, onCircl
   }
 
   function edit(field: keyof CropRect, value: number) {
-    if (!Number.isFinite(value)) return;
-    let next = { ...crop, [field]: value };
-    if (field === 'x') next.x = Math.min(value, width - crop.width);
-    if (field === 'y') next.y = Math.min(value, height - crop.height);
-    if (aspect !== 'free' && (field === 'width' || field === 'height')) {
-      const ratio = ratios[aspect];
-      const newWidth = field === 'width' ? value : value * ratio;
-      const fitted = Math.max(1, Math.min(newWidth, width - crop.x, (height - crop.y) * ratio));
-      next = { ...crop, width: fitted, height: fitted / ratio };
-    }
-    onCrop(clampCrop(next, width, height));
+    onCrop(updateCropField(crop, field, value, aspect, width, height));
   }
 
   return <div className="crop-stage">

@@ -23,13 +23,13 @@ export function FrameCanvas({ gif, index, thumbnail = false }: { gif: DecodedGif
       context.clearRect(0, 0, 80, 52);
       context.drawImage(source, (80 - width * scale) / 2, (52 - height * scale) / 2, width * scale, height * scale);
     }
-    if (!thumbnail || typeof IntersectionObserver === 'undefined') {
+    if (!thumbnail || index < 10 || typeof IntersectionObserver === 'undefined') {
       draw();
       return;
     }
     const observer = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) { draw(); observer.disconnect(); }
-    });
+    }, { rootMargin: '250px' });
     observer.observe(canvas);
     return () => observer.disconnect();
   }, [gif, index, width, height, thumbnail]);
