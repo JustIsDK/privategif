@@ -337,10 +337,14 @@ export default function GifStudio({ toolKey }: { toolKey: ToolKey }) {
           {notice && <span>{notice}</span>}
         </div>}
         <div className="stage-content" id="studio-stage" role="tabpanel" aria-labelledby={`studio-tab-${tab}`} tabIndex={0}>
-          {!source ? <div className="dropzone">
-            <span className="upload-icon"><Upload size={25} aria-hidden="true" /></span>
+          {!source ? <div className="dropzone" onClick={(event) => {
+            if (!(event.target instanceof Element) || !event.target.closest('button, a, .sample-picker')) {
+              input.current?.click();
+            }
+          }}>
+            <span className="upload-icon" aria-hidden="true"><Upload size={25} /></span>
             <h2>Drop an animated GIF</h2>
-            <p>Drag a file here, browse, or paste from your clipboard.</p>
+            <p>Click anywhere here, drag a file, or paste from your clipboard.</p>
             <button type="button" className="btn primary" onClick={() => input.current?.click()}><FolderOpen size={16} />Choose GIF</button>
             <div className="sample-picker"><span>Try a sample</span>
               <div className="sample-row">{SAMPLE_GIFS.map((item) => <button type="button" className="sample-card" key={item.path} onClick={() => sample(item.path)} title={item.description}>
