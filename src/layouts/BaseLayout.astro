@@ -1,0 +1,105 @@
+---
+import { LockKeyhole, Menu, Moon, Sun } from 'lucide-react';
+import { SITE_NAME, SITE_URL } from '../config/site';
+import { TOOLS, type ToolConfig } from '../config/tools';
+import '../styles/global.css';
+
+const { tool } = Astro.props as { tool: ToolConfig };
+const canonical = new URL(tool.route, SITE_URL).href;
+const tools = TOOLS.filter(({ key }) => key !== 'home');
+const application = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: tool.shortTitle,
+  url: canonical,
+  description: tool.seoDescription,
+  applicationCategory: 'MultimediaApplication',
+  operatingSystem: 'Any',
+  offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' },
+};
+const faq = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: tool.faqs.map(({ question, answer }) => ({
+    '@type': 'Question', name: question, acceptedAnswer: { '@type': 'Answer', text: answer },
+  })),
+};
+const json = (value: object) => JSON.stringify(value).replaceAll('<', '\\u003c');
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <script is:inline>
+      (() => {
+        const preferred = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        let theme;
+        try { theme = localStorage.getItem('localgif-theme'); } catch {}
+        document.documentElement.classList.toggle('dark', theme === 'dark' || (theme !== 'light' && preferred));
+      })();
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{tool.seoTitle}</title>
+    <meta name="description" content={tool.seoDescription} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:title" content={tool.seoTitle} />
+    <meta property="og:description" content={tool.seoDescription} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta name="twitter:card" content="summary" />
+    <script is:inline type="application/ld+json" set:html={json(application)} />
+    <script is:inline type="application/ld+json" set:html={json(faq)} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="shell header-inner">
+        <a class="brand" href="/"><img src="/favicon.svg" width="32" height="32" alt="" />{SITE_NAME}</a>
+        <nav class="desktop-nav" aria-label="Tools">
+          {tools.map((item) => <a href={item.route} aria-current={item.key === tool.key ? 'page' : undefined}>{item.navLabel}</a>)}
+        </nav>
+        <div class="header-actions">
+          <span class="header-private"><LockKeyhole size={13} aria-hidden="true" />100% Local</span>
+          <button type="button" class="btn icon-btn" id="theme-toggle" aria-label="Toggle dark mode" aria-pressed="false">
+            <Moon size={17} className="dark:hidden" aria-hidden="true" /><Sun size={17} className="hidden dark:block" aria-hidden="true" />
+          </button>
+          <details class="mobile-nav">
+            <summary class="btn icon-btn" aria-label="Tools menu"><Menu size={18} aria-hidden="true" /></summary>
+            <nav aria-label="Mobile tools">
+              {tools.map((item) => <a href={item.route} aria-current={item.key === tool.key ? 'page' : undefined}>{item.navLabel}</a>)}
+            </nav>
+          </details>
+        </div>
+      </div>
+    </header>
+    <main id="main" class="shell"><slot /></main>
+    <footer class="site-footer">
+      <div class="shell footer-inner">
+        <div><a class="brand" href="/"><img src="/favicon.svg" width="28" height="28" alt="" />{SITE_NAME}</a>
+          <p>Runs 100% in your browser via WebAssembly — zero file uploads.</p>
+        </div>
+        <nav aria-label="Footer tools">{tools.map((item) => <a href={item.route}>{item.navLabel}</a>)}</nav>
+        <small>© {new Date().getUTCFullYear()} {SITE_NAME}</small>
+      </div>
+    </footer>
+    <script>
+      const toggle = document.querySelector<HTMLButtonElement>('#theme-toggle');
+      const root = document.documentElement;
+      toggle?.setAttribute('aria-pressed', String(root.classList.contains('dark')));
+      toggle?.addEventListener('click', () => {
+        const dark = root.classList.toggle('dark');
+        toggle.setAttribute('aria-pressed', String(dark));
+        try { localStorage.setItem('localgif-theme', dark ? 'dark' : 'light'); } catch {}
+      });
+      const mobile = document.querySelector<HTMLDetailsElement>('.mobile-nav');
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && mobile?.open) {
+          mobile.open = false;
+          mobile.querySelector('summary')?.focus();
+        }
+      });
+    </script>
+  </body>
+</html>

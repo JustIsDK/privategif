@@ -1,0 +1,46 @@
+---
+import { ArrowUpRight, Binary, ChevronDown, Download, LockKeyhole, Workflow } from 'lucide-react';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { TOOLS, TOOL_CONFIGS, type ToolConfig } from '../config/tools';
+import GifStudio from './studio/GifStudio';
+const { tool } = Astro.props as { tool: ToolConfig };
+const related = [
+  ...tool.relatedKeys.map((key) => TOOL_CONFIGS[key]),
+  ...TOOLS.filter(({ key }) => key !== tool.key && !tool.relatedKeys.includes(key)),
+];
+const steps = [
+  { icon: Binary, title: 'Decode locally', description: 'Read the GIF’s pixels, transparency, and frame timings in your browser.' },
+  { icon: Workflow, title: 'Process in a worker', description: 'Gifsicle WebAssembly applies your edits in a Web Worker.' },
+  { icon: Download, title: 'Preview & export', description: 'Inspect the result and save your GIF or extracted frames.' },
+];
+---
+<BaseLayout tool={tool}>
+  <section class="hero" aria-labelledby="page-title">
+    <div class="privacy-badge"><LockKeyhole size={14} aria-hidden="true" /> Files stay on this device</div>
+    <h1 id="page-title">{tool.heroTitle}</h1>
+    <p>{tool.heroSubtitle}</p>
+  </section>
+  <GifStudio toolKey={tool.key} client:load />
+  <div class="references">
+    <section class="reference-section" aria-labelledby="specs-title">
+      <h2 id="specs-title">Quick specs</h2>
+      <table class="spec-table" aria-labelledby="specs-title"><tbody>
+        {tool.specsTable.map(({ label, value }) => <tr><th scope="row">{label}</th><td>{value}</td></tr>)}
+      </tbody></table>
+    </section>
+    <section class="reference-section">
+      <h2>How local processing works</h2>
+      <div class="steps">{steps.map(({ icon: Icon, title, description }) => <article><Icon size={20} aria-hidden="true" /><h3>{title}</h3><p>{description}</p></article>)}</div>
+    </section>
+    <section class="reference-section">
+      <h2>Frequently asked questions</h2>
+      <div class="faq-list">
+        {tool.faqs.map(({ question, answer }) => <details><summary>{question}<ChevronDown size={16} aria-hidden="true" /></summary><p>{answer}</p></details>)}
+      </div>
+    </section>
+    <section class="reference-section">
+      <h2>More local GIF tools</h2>
+      <div class="related-tools">{related.map((item) => <a href={item.route}>{item.shortTitle}<ArrowUpRight size={16} aria-hidden="true" /></a>)}</div>
+    </section>
+  </div>
+</BaseLayout>
