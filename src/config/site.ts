@@ -41,3 +41,13 @@ export const SAMPLE_GIFS = [
     width: 200, height: 200, frameCount: 14, hasTransparency: true,
   },
 ] as const satisfies readonly SampleGif[];
+
+// Feedback is sent only when the user submits the form.
+export const FEEDBACK_ENDPOINT = '/api/feedback';
+// Set PUBLIC_GITHUB_ISSUES_URL when creating the GitHub repo to override this placeholder.
+export const DEFAULT_GITHUB_ISSUES_URL = 'https://github.com/localgif/localgif/issues/new';
+export const GITHUB_ISSUES_URL = import.meta.env?.PUBLIC_GITHUB_ISSUES_URL || DEFAULT_GITHUB_ISSUES_URL;
+// Maximum lengths in UTF-16 code units.
+export const FEEDBACK_MAX_MESSAGE_LENGTH = 2000;
+export const FEEDBACK_MAX_EMAIL_LENGTH = 160;
+export const FEEDBACK_MAX_DIAGNOSTICS_LENGTH = 1500;

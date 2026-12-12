@@ -2,6 +2,7 @@
 import { LockKeyhole, Menu, Moon, Sun } from 'lucide-react';
 import { SITE_NAME, SITE_URL } from '../config/site';
 import { TOOLS, type ToolConfig } from '../config/tools';
+import FeedbackModal from '../components/FeedbackModal';
 import '../styles/global.css';
 
 const { tool } = Astro.props as { tool: ToolConfig };
@@ -79,12 +80,17 @@ const json = (value: object) => JSON.stringify(value).replaceAll('<', '\\u003c')
       <div class="shell footer-inner">
         <div><a class="brand" href="/"><img src="/favicon.svg" width="28" height="28" alt="" />{SITE_NAME}</a>
           <p>Runs 100% in your browser via WebAssembly — zero file uploads.</p>
+          <button type="button" class="btn feedback-trigger min-h-10" id="open-feedback" aria-haspopup="dialog">Feedback / Report a bug</button>
         </div>
         <nav aria-label="Footer tools">{tools.map((item) => <a href={item.route}>{item.navLabel}</a>)}</nav>
         <small>© {new Date().getUTCFullYear()} {SITE_NAME}</small>
       </div>
     </footer>
+    <FeedbackModal client:load />
     <script>
+      import { openFeedbackModal } from '../lib/feedback/bridge';
+      const feedbackButton = document.querySelector<HTMLButtonElement>('#open-feedback');
+      feedbackButton?.addEventListener('click', () => openFeedbackModal(undefined, feedbackButton));
       const toggle = document.querySelector<HTMLButtonElement>('#theme-toggle');
       const root = document.documentElement;
       toggle?.setAttribute('aria-pressed', String(root.classList.contains('dark')));

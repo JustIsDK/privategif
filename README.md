@@ -34,3 +34,15 @@ Deploy to Cloudflare Pages with the build command `npm run build` and publish di
 - Preview a transparent GIF in both Discord and Slack themes. Check an under-budget result and an unachievable byte limit, and cancel an in-progress solve.
 - Drag and resize a crop, switch aspect ratios, scrub frames, and confirm the downloaded GIF dimensions. Check the circle overlay and transparent trimming.
 - Change speed and frame count, then export a current PNG and all frames as a ZIP. Open both downloads and verify the frame order and alpha channel.
+
+## Feedback & Webhook Setup
+
+The feedback form sends only the report you choose to submit. The optional diagnostics preview shows the page, browser summary, GIF metadata, and any workbench error. GIF files stay in the browser.
+
+Set these environment variables in your Cloudflare Pages project and redeploy.
+
+- `FEEDBACK_WEBHOOK_URL` is the private Discord, Feishu/Lark, or generic JSON webhook URL. It takes priority over Telegram.
+- `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` together enable Telegram delivery when the webhook URL is unset. Store the bot token and webhook URL as secrets.
+- `PUBLIC_GITHUB_ISSUES_URL` optionally overrides the placeholder GitHub new-issue URL at build time. Use the full new-issue URL for your repository.
+
+Deploy from the repository root so Pages includes `functions/api/feedback.ts` alongside the static build. Local Astro preview and deployments without a delivery target offer **Copy report** and **Open GitHub Issue**. The GitHub draft omits the reply email.

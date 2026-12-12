@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent, useRef, useState, type KeyboardEvent } from 'react';
 import { ArrowRight, FileImage, FolderOpen, Images, LoaderCircle, Upload, X } from 'lucide-react';
+import { openFeedbackModal, setStudioDiagnostics } from '../../lib/feedback/bridge';
 import { parseGIF } from 'gifuct-js';
 import { SAMPLE_GIFS, HARD_FILE_SIZE_LIMIT_BYTES, SOFT_FILE_SIZE_WARN_BYTES, TARGET_SOLVER_MAX_PASSES } from '../../config/site';
 import { TOOL_CONFIGS, type ToolConfig, type ToolKey, type ToolPreset, type StageTab } from '../../config/tools';
@@ -20,6 +21,23 @@ const MB = KB * KB;
 const tabs: readonly [StageTab, string][] = [['compare', 'Compare'], ['discord', 'Discord'], ['slack', 'Slack'], ['crop', 'Crop'], ['frames', 'Frames']];
 type Source = { file: File; gif: DecodedGif };
 type Result = { file: File; metadata: GifPreview['metadata']; summary: string; settings: number };
+
+const shareableErrors = new Set([
+  'This file exceeds the 100 MB limit.',
+  'This file does not have a valid GIF header.',
+  'The GIF has invalid canvas dimensions.',
+  'The GIF contains no image frames.',
+  'Could not load the sample GIF.',
+  'Gifsicle could not process the GIF.',
+  'Gifsicle did not produce an output GIF.',
+  'The solver could not run its first compression pass.',
+  'RGBA data does not match the frame dimensions.',
+  'A 2D canvas is required to export a PNG.',
+]);
+
+function publicError(cause: unknown, fallback: string) {
+  return cause instanceof Error && shareableErrors.has(cause.message) ? cause.message : fallback;
+}
 
 function budgetSettings(bytes: number): Pick<TargetSettings, 'enabled' | 'amount' | 'unit'> {
   const unit = bytes >= MB && bytes % MB === 0 ? 'MB' : 'KB';
@@ -95,6 +113,13 @@ export default function GifStudio({ toolKey }: { toolKey: ToolKey }) {
   const validBudget = budget === undefined || (Number.isSafeInteger(budget) && budget >= 1);
   const dirty = result && result.settings !== revision.current;
 
+  useEffect(() => {
+    setStudioDiagnostics({
+      toolKey, gifWidth: meta?.width, gifHeight: meta?.height, gifFrames: meta?.frameCount,
+      gifBytes: meta?.fileSizeBytes, gifTransparent: meta?.hasTransparency, errorMessage: error || undefined,
+    });
+  }, [toolKey, meta, error]);
+
   function cancelRun() {
     runTask.current?.abort();
     runTask.current = null;
@@ -145,7 +170,7 @@ export default function GifStudio({ toolKey }: { toolKey: ToolKey }) {
         frameCount: parsed.frames.filter((item) => 'image' in item).length, fileSizeBytes: output.file.size,
       } });
     } catch (cause) {
-      if (!signal.aborted) setError(cause instanceof Error ? cause.message : 'Optimization failed.');
+      if (!signal.aborted) setError(publicError(cause, 'Optimization failed.'));
     } finally {
       if (runTask.current === controller) {
         runTask.current = null;
@@ -188,7 +213,7 @@ export default function GifStudio({ toolKey }: { toolKey: ToolKey }) {
       setLoading(false);
       if (toolKey !== 'extractor') void run(next, nextOptions, target);
     } catch (cause) {
-      if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : 'Could not read this GIF.');
+      if (!controller.signal.aborted) setError(publicError(cause, 'Could not read this GIF.'));
     } finally {
       if (ingestTask.current === controller) {
         ingestTask.current = null;
@@ -198,6 +223,7 @@ export default function GifStudio({ toolKey }: { toolKey: ToolKey }) {
   }
 
   const paste = useEffectEvent((event: ClipboardEvent) => {
+    if (event.target instanceof Element && event.target.closest('.feedback-dialog')) return;
     const files = Array.from(event.clipboardData?.files ?? []);
     const file = files.find((item) => item.type === 'image/gif' || /\.gif$/i.test(item.name))
       ?? files.find((item) => !item.type || item.type === 'application/octet-stream');
@@ -239,7 +265,7 @@ export default function GifStudio({ toolKey }: { toolKey: ToolKey }) {
       const suffix = all ? 'frames' : `frame-${String(frame + 1).padStart(Math.max(3, String(gif.frames.length).length), '0')}`;
       saveBlob(blob, buildOutputFilename(file.name, suffix, all ? 'zip' : 'png'));
     } catch (cause) {
-      if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : 'Frame export failed.');
+      if (!controller.signal.aborted) setError(publicError(cause, 'Frame export failed.'));
     } finally {
       if (exportTask.current === controller) {
         exportTask.current = null;
@@ -318,7 +344,13 @@ export default function GifStudio({ toolKey }: { toolKey: ToolKey }) {
       </div>}
     </div>
     {loading && <div className="studio-alert" role="status"><LoaderCircle className="spin" size={16} />Reading GIF…</div>}
-    {error && <div className="studio-alert danger" role="alert">{error}<button aria-label="Dismiss error" className="btn icon-btn" type="button" onClick={() => setError('')}><X size={16} /></button></div>}
+    {error && <div className="studio-alert danger" role="alert">
+      <span>{error}</span>
+      <div className="studio-alert-actions">
+        <button className="btn min-h-10" type="button" aria-haspopup="dialog" onClick={(event) => openFeedbackModal({ category: 'bug', errorMessage: error }, event.currentTarget)}>Report</button>
+        <button aria-label="Dismiss error" className="btn icon-btn min-h-10" type="button" onClick={() => setError('')}><X size={16} aria-hidden="true" /></button>
+      </div>
+    </div>}
     {warning && <div className="studio-alert over" role="status">{warning}</div>}
     <div className="studio-shell">
       <div className="studio-main">
