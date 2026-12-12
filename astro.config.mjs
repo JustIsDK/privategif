@@ -4,8 +4,8 @@ import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
-  // Placeholder production origin until final domain is purchased; override via SITE_URL env var.
-  site: process.env.SITE_URL || 'https://localgif.tools',
+  // Production origin for PrivateGIF; override via SITE_URL env var for staging previews.
+  site: process.env.SITE_URL || 'https://privategif.com',
   output: 'static',
   trailingSlash: 'never',
   integrations: [

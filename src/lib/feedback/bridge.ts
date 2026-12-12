@@ -1,6 +1,6 @@
 import type { FeedbackCategory, FeedbackDiagnostics } from './payload';
 
-export const OPEN_FEEDBACK_EVENT = 'localgif:open-feedback';
+export const OPEN_FEEDBACK_EVENT = 'privategif:open-feedback';
 export type FeedbackDetail = { category?: FeedbackCategory; errorMessage?: string };
 type StudioDiagnostics = Pick<FeedbackDiagnostics,
   'toolKey' | 'gifWidth' | 'gifHeight' | 'gifFrames' | 'gifBytes' | 'gifTransparent' | 'errorMessage'>;

@@ -42,7 +42,7 @@ export function formatDiagnosticsText(d: FeedbackDiagnostics): string {
 
 export function formatFeedbackReportText(submission: FeedbackSubmission): string {
   return [
-    `LocalGIF feedback — ${feedbackCategories[submission.category]}`,
+    `PrivateGIF feedback — ${feedbackCategories[submission.category]}`,
     submission.message.trim(),
     submission.email?.trim() && `Reply email: ${submission.email.trim()}`,
     submission.includeDiagnostics && submission.diagnostics && formatDiagnosticsText(submission.diagnostics),
@@ -52,7 +52,7 @@ export function formatFeedbackReportText(submission: FeedbackSubmission): string
 export function buildGitHubIssueUrl(baseUrl: string, submission: FeedbackSubmission): string {
   const configured = URL.canParse(baseUrl) ? new URL(baseUrl) : undefined;
   const url = configured?.protocol === 'https:' ? configured : new URL(DEFAULT_GITHUB_ISSUES_URL);
-  url.searchParams.set('title', `LocalGIF — ${feedbackCategories[submission.category]}`);
+  url.searchParams.set('title', `PrivateGIF — ${feedbackCategories[submission.category]}`);
   // Reply emails are intended for private delivery.
   const report = formatFeedbackReportText({ ...submission, email: undefined });
   let body = '';
@@ -134,7 +134,7 @@ export function buildWebhookRequestBody(kind: ReturnType<typeof detectWebhookKin
   }
   if (kind === 'feishu') return { msg_type: 'text', content: { text: report } };
   return {
-    source: 'LocalGIF', category: submission.category, message: submission.message,
+    source: 'PrivateGIF', category: submission.category, message: submission.message,
     email: submission.email, diagnostics: submission.includeDiagnostics ? submission.diagnostics : undefined, text: report,
   };
 }

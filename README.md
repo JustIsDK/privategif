@@ -1,6 +1,6 @@
-# LocalGIF
+# PrivateGIF
 
-LocalGIF is a static Astro and React GIF workbench. Files are decoded in the browser and processed by Gifsicle WebAssembly in a Web Worker.
+PrivateGIF is a 100% browser-local Astro and React GIF optimization workbench (`https://privategif.com`). Files are decoded in the browser and processed by Gifsicle WebAssembly in a Web Worker — zero uploads.
 
 ## Develop locally
 
@@ -43,6 +43,6 @@ Set these environment variables in your Cloudflare Pages project and redeploy.
 
 - `FEEDBACK_WEBHOOK_URL` is the private Discord, Feishu/Lark, or generic JSON webhook URL. It takes priority over Telegram.
 - `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` together enable Telegram delivery when the webhook URL is unset. Store the bot token and webhook URL as secrets.
-- `PUBLIC_GITHUB_ISSUES_URL` optionally overrides the placeholder GitHub new-issue URL at build time. Use the full new-issue URL for your repository.
+- `PUBLIC_GITHUB_ISSUES_URL` optionally overrides the default GitHub new-issue URL (`https://github.com/JustIsDK/privategif/issues/new`) at build time.
 
 Deploy from the repository root so Pages includes `functions/api/feedback.ts` alongside the static build. Local Astro preview and deployments without a delivery target offer **Copy report** and **Open GitHub Issue**. The GitHub draft omits the reply email.

@@ -35,7 +35,7 @@ const json = (value: object) => JSON.stringify(value).replaceAll('<', '\\u003c')
       (() => {
         const preferred = window.matchMedia('(prefers-color-scheme: dark)').matches;
         let theme;
-        try { theme = localStorage.getItem('localgif-theme'); } catch {}
+        try { theme = localStorage.getItem('privategif-theme'); } catch {}
         document.documentElement.classList.toggle('dark', theme === 'dark' || (theme !== 'light' && preferred));
       })();
     </script>
@@ -97,7 +97,7 @@ const json = (value: object) => JSON.stringify(value).replaceAll('<', '\\u003c')
       toggle?.addEventListener('click', () => {
         const dark = root.classList.toggle('dark');
         toggle.setAttribute('aria-pressed', String(dark));
-        try { localStorage.setItem('localgif-theme', dark ? 'dark' : 'light'); } catch {}
+        try { localStorage.setItem('privategif-theme', dark ? 'dark' : 'light'); } catch {}
       });
       const mobile = document.querySelector<HTMLDetailsElement>('.mobile-nav');
       document.addEventListener('keydown', (event) => {

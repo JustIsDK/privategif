@@ -62,7 +62,7 @@ describe('feedback formatting', () => {
 
   it('formats the report and respects diagnostics opt-out', () => {
     const text = formatFeedbackReportText(report);
-    expect(text).toContain('LocalGIF feedback — Bug\n\nThe preview froze.');
+    expect(text).toContain('PrivateGIF feedback — Bug\n\nThe preview froze.');
     expect(text).toContain('Reply email: reply@example.com');
     expect(text).toContain(formatDiagnosticsText(report.diagnostics!));
     expect(formatFeedbackReportText({ ...report, includeDiagnostics: false })).not.toContain('Page:');
@@ -72,7 +72,7 @@ describe('feedback formatting', () => {
     const base = 'https://github.com/example/example/issues/new?labels=feedback';
     const link = new URL(buildGitHubIssueUrl(base, report));
     expect(link.searchParams.get('labels')).toBe('feedback');
-    expect(link.searchParams.get('title')).toBe('LocalGIF — Bug');
+    expect(link.searchParams.get('title')).toBe('PrivateGIF — Bug');
     expect(link.searchParams.get('body')).toContain(report.message);
     expect(link.searchParams.get('body')).not.toContain(report.email);
     const long = buildGitHubIssueUrl(base, { ...report, message: '😀'.repeat(1000) });
@@ -92,7 +92,7 @@ describe('webhook formats', () => {
     const body = buildWebhookRequestBody('discord', { ...report, message: 'x'.repeat(5000) });
     expect(body).toMatchObject({
       allowed_mentions: { parse: [] },
-      embeds: [{ color: expect.any(Number), description: expect.stringContaining('LocalGIF feedback — Bug') }],
+      embeds: [{ color: expect.any(Number), description: expect.stringContaining('PrivateGIF feedback — Bug') }],
     });
     expect((body.embeds as { description: string }[])[0].description.length).toBe(4096);
   });
@@ -101,7 +101,7 @@ describe('webhook formats', () => {
     const text = formatFeedbackReportText(report);
     expect(buildWebhookRequestBody('feishu', report)).toEqual({ msg_type: 'text', content: { text } });
     expect(buildWebhookRequestBody('generic', report)).toEqual({
-      source: 'LocalGIF', category: 'bug', message: report.message, email: report.email, diagnostics: report.diagnostics, text,
+      source: 'PrivateGIF', category: 'bug', message: report.message, email: report.email, diagnostics: report.diagnostics, text,
     });
   });
 });
@@ -109,7 +109,7 @@ describe('webhook formats', () => {
 describe('POST /api/feedback', () => {
   afterEach(() => vi.unstubAllGlobals());
   const post = (body: unknown, env: Parameters<typeof onRequestPost>[0]['env'] = {}) =>
-    onRequestPost({ request: new Request('https://localgif.tools/api/feedback', { method: 'POST', body: JSON.stringify(body) }), env });
+    onRequestPost({ request: new Request('https://privategif.com/api/feedback', { method: 'POST', body: JSON.stringify(body) }), env });
   const mockFetch = () => {
     const fetchMock = vi.fn<typeof fetch>();
     vi.stubGlobal('fetch', fetchMock);
@@ -168,7 +168,7 @@ describe('POST /api/feedback', () => {
   it('rejects malformed JSON and oversized bodies before fetching', async () => {
     const fetchMock = mockFetch();
     const response = await onRequestPost({
-      request: new Request('https://localgif.tools/api/feedback', { method: 'POST', body: '{' }), env: {},
+      request: new Request('https://privategif.com/api/feedback', { method: 'POST', body: '{' }), env: {},
     });
     expect(response.status).toBe(400);
     expect((await post({ message: 'x'.repeat(16 * 1024) })).status).toBe(413);

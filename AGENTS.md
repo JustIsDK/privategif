@@ -1,4 +1,4 @@
-# AGENTS.md — LocalGIF MVP
+# AGENTS.md — PrivateGIF MVP
 
 This repository is a pure-frontend, 7-page static Astro + React GIF optimization workbench (`gif-studio-mvp`).
 

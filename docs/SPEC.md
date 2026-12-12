@@ -1,8 +1,8 @@
-# LocalGIF — Architecture & Product Specification (7-Page Pure-Frontend MVP)
+# PrivateGIF — Architecture & Product Specification (7-Page Pure-Frontend MVP)
 
 ## 1. Product Positioning & Core Differentiation
 
-**LocalGIF** is a 100% browser-local GIF optimization, editing, and platform-preview workbench built for developers, QA engineers, designers, and Discord/Slack users.
+**PrivateGIF** is a 100% browser-local GIF optimization, editing, and platform-preview workbench built for developers, QA engineers, designers, and Discord/Slack users.
 
 Core differentiators vs. legacy upload-based tools (Ezgif, etc.):
 1. **Zero Upload Privacy**: All GIF decoding, cropping, resizing, speed editing, frame extraction, and lossy compression run locally in WebAssembly (`gifsicle-wasm-browser`) and Canvas (`gifuct-js`). Files never leave the browser.
@@ -37,7 +37,7 @@ All 7 pages are pre-rendered static HTML with unique `<title>`, `<meta name="des
 ## 4. Technical Design Requirements
 
 ### 4.1 Centralized Configuration (`src/config/site.ts` & `src/config/tools.ts`)
-- `src/config/site.ts`: Brand name (`LocalGIF`), site URL (from `import.meta.env.SITE`), default OG image, max recommended browser file size warning (`50 MB` soft warning, `100 MB` hard guard with clear message), compression solver constants (documented with units).
+- `src/config/site.ts`: Brand name (`PrivateGIF`), site URL (from `import.meta.env.SITE`), default OG image, max recommended browser file size warning (`50 MB` soft warning, `100 MB` hard guard with clear message), compression solver constants (documented with units).
 - `src/config/tools.ts`: Strongly-typed definitions for all 7 pages: route, title, meta description, hero headline/subtitle, default studio state, preset buttons, platform limits table, FAQs, and related links.
 
 ### 4.2 GIF Decoding & Canvas Compositing (`src/lib/gif/decoder.ts`)

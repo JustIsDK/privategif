@@ -1,5 +1,5 @@
-export const SITE_NAME = 'LocalGIF';
-export const DEFAULT_SITE_URL = 'https://localgif.tools';
+export const SITE_NAME = 'PrivateGIF';
+export const DEFAULT_SITE_URL = 'https://privategif.com';
 export const SITE_URL = import.meta.env?.SITE || DEFAULT_SITE_URL;
 export const DEFAULT_OG_IMAGE = '/samples/qa-bug-repro.gif';
 
@@ -44,8 +44,8 @@ export const SAMPLE_GIFS = [
 
 // Feedback is sent only when the user submits the form.
 export const FEEDBACK_ENDPOINT = '/api/feedback';
-// Set PUBLIC_GITHUB_ISSUES_URL when creating the GitHub repo to override this placeholder.
-export const DEFAULT_GITHUB_ISSUES_URL = 'https://github.com/localgif/localgif/issues/new';
+// Set PUBLIC_GITHUB_ISSUES_URL to override the default public repository new-issue URL.
+export const DEFAULT_GITHUB_ISSUES_URL = 'https://github.com/JustIsDK/privategif/issues/new';
 export const GITHUB_ISSUES_URL = import.meta.env?.PUBLIC_GITHUB_ISSUES_URL || DEFAULT_GITHUB_ISSUES_URL;
 // Maximum lengths in UTF-16 code units.
 export const FEEDBACK_MAX_MESSAGE_LENGTH = 2000;
