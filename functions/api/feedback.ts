@@ -43,10 +43,12 @@ export const onRequestPost: PagesFunction = async ({ request, env }) => {
   } else {
     return reply(503, { ok: false, code: 'NOT_CONFIGURED', error: 'Feedback webhook is not configured yet.' });
   }
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 10_000);
   try {
     const upstream = await fetch(url, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload), redirect: 'error', signal: AbortSignal.timeout(10_000),
+      body: JSON.stringify(payload), redirect: 'manual', signal: controller.signal,
     });
     if (upstream.ok) {
       if (kind !== 'feishu') return reply(200, { ok: true });
@@ -55,6 +57,8 @@ export const onRequestPost: PagesFunction = async ({ request, env }) => {
     }
   } catch {
     // Keep upstream details and webhook credentials out of client responses.
+  } finally {
+    clearTimeout(timeout);
   }
   return reply(502, { ok: false, error: 'Could not deliver feedback right now.' });
 };

@@ -139,7 +139,7 @@ describe('POST /api/feedback', () => {
       const fetchMock = mockFetch().mockResolvedValue(Response.json({ code: 0 }));
       const response = await post(report, { FEEDBACK_WEBHOOK_URL: url, TELEGRAM_BOT_TOKEN: '123:test', TELEGRAM_CHAT_ID: '42' });
       expect(response.status).toBe(200);
-      expect(fetchMock).toHaveBeenCalledExactlyOnceWith(url, expect.objectContaining({ method: 'POST' }));
+      expect(fetchMock).toHaveBeenCalledExactlyOnceWith(url, expect.objectContaining({ method: 'POST', redirect: 'manual' }));
       expect(JSON.parse(String(fetchMock.mock.calls[0][1]?.body))).toEqual(buildWebhookRequestBody(kind, report));
     },
   );
@@ -158,6 +158,14 @@ describe('POST /api/feedback', () => {
     const response = await post(report, { FEEDBACK_WEBHOOK_URL: url });
     expect(response.status).toBe(502);
     expect(await response.json()).toEqual({ ok: false, error: 'Could not deliver feedback right now.' });
+  });
+
+  it.each([301, 302, 303, 307, 308])('returns 502 without following an upstream %i redirect', async (status) => {
+    const fetchMock = mockFetch().mockResolvedValue(Response.redirect('https://example.com/redirected', status));
+    const response = await post(report, { FEEDBACK_WEBHOOK_URL: generic });
+    expect(response.status).toBe(502);
+    expect(await response.json()).toEqual({ ok: false, error: 'Could not deliver feedback right now.' });
+    expect(fetchMock).toHaveBeenCalledExactlyOnceWith(generic, expect.objectContaining({ redirect: 'manual' }));
   });
 
   it('returns 502 when the fetch fails', async () => {

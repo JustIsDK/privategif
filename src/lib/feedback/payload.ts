@@ -49,8 +49,16 @@ export function formatFeedbackReportText(submission: FeedbackSubmission): string
   ].filter(Boolean).join('\n\n');
 }
 
+function safeParseUrl(value: string): URL | undefined {
+  try {
+    return new URL(value);
+  } catch {
+    return undefined;
+  }
+}
+
 export function buildGitHubIssueUrl(baseUrl: string, submission: FeedbackSubmission): string {
-  const configured = URL.canParse(baseUrl) ? new URL(baseUrl) : undefined;
+  const configured = safeParseUrl(baseUrl);
   const url = configured?.protocol === 'https:' ? configured : new URL(DEFAULT_GITHUB_ISSUES_URL);
   url.searchParams.set('title', `PrivateGIF — ${feedbackCategories[submission.category]}`);
   // Reply emails are intended for private delivery.
@@ -116,7 +124,7 @@ export function validateFeedbackPayload(raw: unknown):
 }
 
 export function detectWebhookKind(webhookUrl: string): 'discord' | 'feishu' | 'generic' {
-  const url = URL.canParse(webhookUrl) ? new URL(webhookUrl) : undefined;
+  const url = safeParseUrl(webhookUrl);
   if (!url) return 'generic';
   if (['discord.com', 'discordapp.com'].includes(url.hostname) && url.pathname.startsWith('/api/webhooks/')) return 'discord';
   if (['open.feishu.cn', 'open.larksuite.com'].includes(url.hostname) && url.pathname.startsWith('/open-apis/bot/v2/hook/')) return 'feishu';
